@@ -83,7 +83,7 @@ The whole screen fits in one browser window with no scrolling, except the gaze l
 - **Gaze # → Go** jumps to a specific gaze number (hidden in very narrow windows; use the list instead).
 - Click any gaze in the left-hand list.
 - *Auto-advance* (optional checkbox at the bottom) moves to the next gaze as soon as the current one is complete. A non-device gaze then takes a single click.
-- *Require L3* (checkbox at the bottom): turn it on for an L3 round. Gazes without L3 then count as incomplete, so the progress bar and **Next incomplete** take you to the ones still missing L3.
+- *Require L3* (checkbox at the bottom): turn it on for an L3 round. Turning it on takes you back to the beginning: the first gaze still missing L3. Gazes without L3 then count as incomplete, so the progress bar and **Next incomplete** take you to the ones still missing L3.
 
 The bar at the top shows how many gazes are complete.
 

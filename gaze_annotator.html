@@ -1381,6 +1381,13 @@
     S.requireL3 = e.target.checked; save();
     $('hintL3').textContent = (S.requireL3 ? 'required' : 'optional') + ' · carries over within a prompt';
     S.rows.forEach((r, i) => updateListItem(i)); renderCurrent(); renderProgress();
+    // starting an L3 round: go back to the beginning, i.e. the first gaze still missing L3
+    if (S.requireL3 && S.rows.length) {
+      e.target.blur();   // so the keys go straight back to coding
+      const i = S.rows.findIndex((r) => !isDone(r));
+      go(i >= 0 ? i : 0, false);
+      toast(i >= 0 ? 'L3 round: starting from gaze ' + S.rows[i].g + ', the first one missing L3.' : 'Every gaze already has L3.');
+    }
   });
   $('notes').addEventListener('input', (e) => {
     cleared = null;
