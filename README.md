@@ -27,10 +27,10 @@ For each gaze:
 1. **L1_Gaze_Location**: pick exactly one. Hover over a button to see its definition, or check the line under the buttons after you pick.
 2. **L2_Gaze_Location**: appears **only** when the L1 tag is a device (any L1 tag whose name contains "Device", marked with ▸). It's required for those gazes. If you change L1 to a non-device tag, L2 is cleared automatically.
 3. **L3_Gaze_Context** (the context of the moment, e.g. whole group / small group): **optional**. You can code it together with L1/L2, or leave it for a second round. Once picked, it carries over to the next gaze in the same prompt; change it only when the context changes.
-4. **Unsure**: click it, or press **U**, if you're not confident in this gaze's codes. It's exported as Y/N. This is different from any "unclear" or "can't tell" tag in your dictionary: use those tags when they describe the gaze, and the Unsure flag when you doubt your own coding.
+4. **Unsure**: click it if you're not confident in this gaze's codes. It's exported as Y/N. This is different from any "unclear" or "can't tell" tag in your dictionary: use those tags when they describe the gaze, and the Unsure flag when you doubt your own coding.
 5. **Notes** (optional): any feedback on this gaze.
 
-**Tag keys:** each L1 tag shows a small key. Press **1**–**9** and **0** for the first ten tags, then **I**, **O**, **P** and **-** for tags 11–14 (right hand, under and beside 8 9 0). When you pick a device tag, the L1 row folds down to that tag and the numbers move to the L2 tags, so a device gaze is two key presses (e.g. **5** then **2**). **Q** (or *Change L1*) opens the L1 row again; pressing Q again folds it back. Number keys also work on a selected chunk.
+**Tag keys:** each L1 tag shows a small key. Press **1**–**9** and **0** for the first ten tags, then **U**, **I**, **O**, **P** for tags 11–14 (right hand, under 7 8 9 0) and **-** for a 15th. When you pick a device tag, the L1 row folds down to that tag and the numbers move to the L2 tags, so a device gaze is two key presses (e.g. **5** then **2**). **Q** (or *Change L1*) opens the L1 row again; pressing Q again folds it back. Number keys also work on a selected chunk.
 
 Clicking a selected button again un-selects it. **Clear gaze** (right of Notes) removes all codes and the note from the gaze; until you move on, the same button reads **Undo clear** and puts them back.
 
@@ -68,14 +68,14 @@ If you make the app's window narrow (under about 560 px, e.g. a thin strip besid
 A short but wide window keeps the gaze list and only tightens the spacing. Make the window bigger again and the full layout comes back.
 
 **Pop out (Chrome):** **⧉ Pop out** at the top moves the coding panel into a small window that stays on top of everything else, so Pupil Cloud can stay full screen.
-- **Inside the pop-out:** all the keys work (Space, number keys, Q, A/D, U, Ctrl+S), and there's a Save button and the progress.
+- **Inside the pop-out:** all the keys work (Space, tag keys, Q, A/D, Ctrl+S), and there's a Save button and the progress.
 - **Main window:** the gaze list there still works (click or drag), and its other area says the panel has popped out.
 - **Getting it back:** **Back** in the pop-out, **Bring it back here** in the main window, or closing the pop-out puts the panel back. Going to Setup does too.
 - If Save in the pop-out asks for permission, press Save once in the main window.
 
 ### Moving around
 The whole screen fits in one browser window with no scrolling, except the gaze list on the left, and stays usable in half a screen (Chrome split view). The navigation buttons are at the top right of the coding card. The bottom bar lists the keyboard shortcuts in short form; hover over one for what it does.
-- **Next →** / **← Prev**, the **→ / ←** arrow keys, or **D / A**. Keyboard shortcuts (including **U**) are switched off while you type in Notes or the Gaze # box, so you can type freely.
+- **Next →** / **← Prev**, the **→ / ←** arrow keys, or **D / A**. Keyboard shortcuts (including the tag keys) are switched off while you type in Notes or the Gaze # box, so you can type freely.
 - **Next incomplete** jumps to the next gaze that still needs work.
 - **B** jumps **back** to the first gaze of the uncoded stretch behind you. Example: gazes up to 99 are coded and you watched 100–105 without coding them; on 105, **B** takes you to 100. Pressing B again goes to the start of the uncoded stretch before that.
 - **Gaze # → Go** jumps to a specific gaze number (hidden in very narrow windows; use the list instead).
@@ -124,7 +124,7 @@ Updating from an older version (1.x)? Copy the new `pupil-sync-extension` folder
 1. Open the recording in Pupil Cloud with the **Manual Mapper** showing, in Chrome. Then **click the extension's button** on that tab and switch **Sync this tab** on. A green **ON** badge on the button shows it's on. Switch it off the same way. Reloading or closing the tab also turns it off; just switch it on again. On a page that isn't a Pupil Cloud enrichment page (where the Manual Mapper lives), the switch is greyed out.
 2. Open `gaze_annotator.html` in the same Chrome and put the two side by side: right-click the Pupil Cloud tab, choose Chrome's split view option (e.g. *Add tab to new split view*) and pick the app's tab. Without split view, use two windows snapped to the halves of the screen. A **Sync Pupil** switch appears at the bottom of the coding card (only when the extension is installed). Tick it. (When you start coding, the app shows a short tip with these install steps and the split view set-up, and says whether it can see the extension. *Tips* at the bottom brings it back.)
 3. Code as usual. The footer shows **✓ Pupil on 1013** when Pupil is on the same fixation, or a short amber warning if not, e.g. when the Manual Mapper isn't open or Pupil doesn't have that fixation. Pupil doesn't move while you are still dragging; when you let go, it plays the selected gazes one by one (see *Coding several gazes at once*).
-4. Keys go to whichever side you clicked last, so click on the app before using A, D, B, U or Space.
+4. Keys go to whichever side you clicked last, so click on the app before using A, D, B, Q, Space or the tag keys.
 
 **Good to know:**
 - Keep the app's file name `gaze_annotator.html`; the extension recognises the app by that name.

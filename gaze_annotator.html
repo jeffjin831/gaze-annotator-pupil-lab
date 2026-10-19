@@ -413,7 +413,7 @@
       <div class="lv">
         <div class="lvname"><b>Unsure &amp; notes</b><span>optional</span></div>
         <div class="flagrow">
-          <button type="button" class="tag" id="btnUnsure" aria-pressed="false" title="Flag if you are not confident in this gaze's codes (U)">Unsure <kbd>U</kbd></button>
+          <button type="button" class="tag" id="btnUnsure" aria-pressed="false" title="Flag if you are not confident in this gaze's codes">Unsure</button>
           <textarea id="notes" placeholder="Notes / feedback on this gaze (optional)"></textarea>
           <button type="button" class="btn clearbtn" id="btnClearGaze" title="Remove all codes and the note from this gaze">Clear gaze</button>
         </div>
@@ -432,9 +432,8 @@
         <div class="keys" title="Keyboard shortcuts (off while you type in Notes or the Gaze # box). Drag or Shift+click in the gaze list to select several gazes.">
           <span title="Previous / next gaze (the arrow keys work too)"><kbd>A</kbd><kbd>D</kbd> move</span>
           <span title="Back to the first uncoded gaze behind you"><kbd>B</kbd> back</span>
-          <span title="Pick a tag by the key shown on it: 1-9, 0, then I O P - for tags 11-14. L1 first; after a device tag, the L2 tags"><kbd>1</kbd>&ndash;<kbd>9</kbd> tag</span>
+          <span title="Pick a tag by the key shown on it: 1-9, 0, then U I O P - for tags 11-15. L1 first; after a device tag, the L2 tags"><kbd>1</kbd>&ndash;<kbd>9</kbd> tag</span>
           <span title="Back to the L1 choice after a device tag (press again to return to L2)"><kbd>Q</kbd> L1</span>
-          <span title="Flag the gaze as Unsure"><kbd>U</kbd> unsure</span>
           <span title="Scan ahead: Pupil plays the next gazes; press Space again when the look changes and the gazes before it are selected as one chunk (Shift+A / Shift+D trims or extends it). With gazes selected: replay them."><kbd>Space</kbd> scan</span>
           <span title="Save to your session file"><kbd id="keySave">Ctrl S</kbd> save</span>
         </div>
@@ -462,7 +461,7 @@
     <li><b>Put Pupil Cloud and this app side by side:</b> right-click the Pupil Cloud tab, choose the split view option
       (for example <i>Add tab to new split view</i>), then pick this app's tab. You see the video and the tags together, and Pupil follows the gaze you are coding.</li>
     <li><b>Code with Space:</b> on a gaze, press Space to play the gazes ahead in Pupil. Press Space again when the look changes: the gazes before it are selected as one chunk, ready for one tag.</li>
-    <li><b>Click on this app's side before using the keys</b> (A, D, B, U, Space): keys go to whichever side you clicked last.</li>
+    <li><b>Click on this app's side before using the keys</b> (A, D, B, Q, Space and the tag keys): keys go to whichever side you clicked last.</li>
   </ol>
   <p class="muted small">No split view option in your Chrome? Update Chrome, or drag the Pupil Cloud tab out into its own window and snap the two windows to the left and right halves of the screen.</p>
   <div class="dlgfoot small">
@@ -958,8 +957,8 @@
     $('btnClearGaze').disabled = !rows.some((r) => r.l1 || r.l2 || r.l3 || r.u || r.notes);
   }
 
-  // keys for tags 1-14 of a row: the number row, then I O P - under / beside 8 9 0 (right hand)
-  const TAG_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'i', 'o', 'p', '-'];
+  // keys for tags 1-15 of a row: the number row, then U I O P under 7 8 9 0 and - beside 0 (right hand)
+  const TAG_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'u', 'i', 'o', 'p', '-'];
   // opts.numbered: this row answers the tag keys (only one row at a time);
   // opts.collapsed: show just the chosen tag and a "Change (Q)" link (L1 once a device tag is picked)
   function renderTags(n, selected, onPick, opts) {
@@ -1360,7 +1359,7 @@
   function onKey(e) {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); saveSession(e.shiftKey); return; }
     if ($('viewAnnotate').classList.contains('hidden') || $('tipDlg').open) return;
-    // shortcuts are off while typing (notes, gaze #), so "a", "d", "u" can be typed normally
+    // shortcuts are off while typing (notes, gaze #), so "a", "d", "u" etc. can be typed normally
     const el = e.target, t = el.tagName;
     const typing = t === 'TEXTAREA' || t === 'SELECT' || el.isContentEditable ||
       (t === 'INPUT' && !['checkbox', 'radio', 'button'].includes(el.type));
@@ -1387,7 +1386,6 @@
     }
     if (k === 'ArrowRight' || k === 'd') { e.preventDefault(); next(); }
     else if (k === 'ArrowLeft' || k === 'a') { e.preventDefault(); prev(); }
-    else if (k === 'u') { e.preventDefault(); toggleUnsure(); }
     else if (k === 'b') { e.preventDefault(); backToUnmarked(); }
     else if (k === 'q') { e.preventDefault(); toggleL1Open(); }
   }
