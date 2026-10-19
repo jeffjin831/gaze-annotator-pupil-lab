@@ -67,6 +67,12 @@ If you make the app's window narrow (under about 560 px, e.g. a thin strip besid
 
 A short but wide window keeps the gaze list and only tightens the spacing. Make the window bigger again and the full layout comes back.
 
+**Pop out (Chrome):** **⧉ Pop out** at the top moves the coding panel into a small window that stays on top of everything else, so Pupil Cloud can stay full screen.
+- **Inside the pop-out:** all the keys work (Space, number keys, Q, A/D, U, Ctrl+S), and there's a Save button and the progress.
+- **Main window:** the gaze list there still works (click or drag), and its other area says the panel has popped out.
+- **Getting it back:** **Back** in the pop-out, **Bring it back here** in the main window, or closing the pop-out puts the panel back. Going to Setup does too.
+- If Save in the pop-out asks for permission, press Save once in the main window.
+
 ### Moving around
 The whole screen fits in one browser window with no scrolling, except the gaze list on the left, and stays usable in half a screen (Chrome split view). The navigation buttons are at the top right of the coding card. The bottom bar lists the keyboard shortcuts in short form; hover over one for what it does.
 - **Next →** / **← Prev**, the **→ / ←** arrow keys, or **D / A**. Keyboard shortcuts (including **U**) are switched off while you type in Notes or the Gaze # box, so you can type freely.

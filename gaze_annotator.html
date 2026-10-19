@@ -207,6 +207,7 @@
   #tipDlg .dlgfoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
 
   @media (max-width: 860px) {
+    #btnPop .lbl, #progressText .plabel { display: none; }
     header h1 { display: none; }
     #viewAnnotate { grid-template-columns: 92px minmax(0, 1fr); }
     #list li .lab { display: none; }
@@ -240,6 +241,13 @@
     font: 10.5px/1.45 ui-monospace, monospace; text-align: center; border: 1px solid var(--line); border-radius: 4px; opacity: .65; }
   .tag[aria-pressed="true"][data-key]::before { border-color: currentColor; }
   #btnMore { display: none; font-size: 16px; line-height: 1; padding: 0 4px; }
+  .card.popped { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; justify-content: center; }
+  /* the pop-out window: just the coding card under a slim bar */
+  body.pip .pipbar { flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
+  body.pip #pipProgress { flex: 1; min-width: 0; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.pip .pipbar .btn { padding: 3px 9px; font-size: 12.5px; }
+  body.pip .card.ann { flex: 1; min-height: 0; margin: 0 6px 6px; }
+  body.pip #btnTip { display: none; }
 
   /* ---- compact panel: a small window (e.g. a narrow strip beside Pupil Cloud) keeps the coding loop
           and tucks the rest away; body.compact / body.short are set from the window size ---- */
@@ -287,6 +295,7 @@
   <div id="hdrProgress"><div class="bar"><div id="barFill"></div></div><span id="progressText" class="small"></span></div>
   <span class="spacer" id="hdrSpacer"></span>
   <span id="saved"></span>
+  <button class="btn hidden" id="btnPop" title="Open the coding panel in a small window that stays on top of other windows (e.g. Pupil Cloud in full screen)">&#10697;<span class="lbl"> Pop out</span></button>
   <button class="btn primary" id="btnSave" title="Save to your session file (Ctrl/Cmd+S)">Save</button>
   <button class="btn" id="btnSaveAs" title="Save to a different file or format">Save as&hellip;</button>
 </header>
@@ -355,6 +364,11 @@
   <!-- ======================= ANNOTATE ======================= -->
   <div id="viewAnnotate" class="hidden">
     <div id="listWrap"><ul id="list"></ul></div>
+    <div class="card popped hidden" id="poppedNote">
+      <b>Coding in the pop-out window</b>
+      <div class="muted small">The panel floats on top of your other windows. The gaze list here still works: click or drag to move.</div>
+      <div><button class="btn primary" id="btnPopBack">Bring it back here</button></div>
+    </div>
     <div class="card ann">
       <div class="topbar">
         <div class="where">
@@ -493,7 +507,9 @@
   const BUILTIN = { L1: BUILTIN_DICT.L1, L2: BUILTIN_DICT.L2, L3: BUILTIN_DICT.L3 };
   const DEFAULT_L3 = BUILTIN.L3;   // used when a loaded workbook has no L3 rows
   const MAX_ROWS = 50000;
-  const $ = (id) => document.getElementById(id);
+  let pipWin = null, pipDoc = null;   // the pop-out window (and its page) while the coding card lives there
+  const $ = (id) => document.getElementById(id) || (pipDoc && pipDoc.getElementById(id));
+  const activeEl = () => (pipDoc && pipDoc.hasFocus() ? pipDoc.activeElement : document.activeElement);
 
   // ---------- state ----------
   let storageOk = true;
@@ -530,7 +546,7 @@
     if (!S.rows.length) { el.textContent = ''; el.className = ''; return; }
     const name = (fileHandle && fileHandle.name) || S.lastFile || '';
     if (!name) { el.textContent = 'Not saved to a file yet'; el.className = 'unsaved'; return; }
-    el.textContent = S.dirty ? 'Unsaved changes' : 'Saved ' + new Date(S.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    el.textContent = S.dirty ? 'Unsaved changes' : 'Saved' + (S.savedAt ? ' ' + new Date(S.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '');
     el.className = S.dirty ? 'unsaved' : 'ok';
     el.title = 'Session file: ' + name;
   }
@@ -866,7 +882,7 @@
     const a = Math.min(i, j), b = Math.max(i, j);
     if (a === b) { go(a); return; }
     stopScan(); chunk = null; l1Open = false; stopPlay(); clearTimeout(advanceTimer);
-    if (document.activeElement === $('notes')) $('notes').blur();
+    if (activeEl() === $('notes')) $('notes').blur();
     const old = sel, wasIdx = S.idx; sel = { a, b }; undo = null; S.idx = b;
     refreshRange(old); updateListItem(wasIdx); renderCurrent();
   }
@@ -934,7 +950,7 @@
     const c3 = common('l3'); renderTags(3, c3 || '', (v) => pick('l3', v)); if (c3 === null) $('defL3').textContent = mixed;
     $('btnUnsure').setAttribute('aria-pressed', String(rows.every((r) => r.u)));
     const cn = common('notes');
-    if (document.activeElement !== $('notes')) $('notes').value = cn || '';
+    if (activeEl() !== $('notes')) $('notes').value = cn || '';
     $('notes').placeholder = cn === null ? 'Mixed notes - typing here replaces the notes on all ' + n + ' gazes'
       : 'Notes for all ' + n + ' selected gazes (optional)';
     $('btnUndo').disabled = !undo;
@@ -1001,7 +1017,7 @@
     }
     renderTags(3, r.l3, (v) => pick('l3', v));
     $('btnUnsure').setAttribute('aria-pressed', String(!!r.u));
-    if (document.activeElement !== $('notes')) $('notes').value = r.notes || '';
+    if (activeEl() !== $('notes')) $('notes').value = r.notes || '';
     const canUndo = cleared && cleared.i === S.idx;
     $('btnClearGaze').textContent = canUndo ? 'Undo clear' : 'Clear gaze';
     $('btnClearGaze').title = canUndo ? 'Put back the codes you just cleared' : 'Remove all codes and the note from this gaze';
@@ -1017,6 +1033,7 @@
     const label = document.createElement('span'); label.className = 'plabel'; label.textContent = ' complete (' + pct + '%)';
     $('progressText').replaceChildren(done + ' / ' + n, label);
     $('hdrProgress').title = done + ' of ' + n + ' gazes complete (' + pct + '%)';
+    if (pipDoc && pipDoc.getElementById('pipProgress')) pipDoc.getElementById('pipProgress').textContent = done + ' / ' + n + ' complete \u00B7 ' + pct + '%';
     // the moment the last gaze is coded (not when a finished session is opened), celebrate once
     const all = n > 0 && done === n;
     if (all && wasAllDone === false && !cheered.has(S.recording)) {
@@ -1227,6 +1244,7 @@
   }
   function show(view) {
     const ann = view === 'annotate' && S.rows.length > 0;
+    if (!ann && pipWin) bringBack();
     if (!ann) renderLastSession();
     $('viewSetup').classList.toggle('hidden', ann);
     $('viewAnnotate').classList.toggle('hidden', !ann);
@@ -1235,6 +1253,7 @@
     $('hdrProgress').classList.toggle('hidden', !S.rows.length);
     $('hdrSpacer').classList.toggle('hidden', !!S.rows.length);
     $('btnAnnotate').disabled = !S.rows.length;
+    $('btnPop').classList.toggle('hidden', !ann || !canPop() || !!pipWin);
     if (ann) { go(S.idx, false); maybeTip(); }
   }
   function renderAll() {
@@ -1335,7 +1354,8 @@
     markDirty(); saveSoon(); updateListItem(S.idx); renderProgress();
     const st = statusOf(r); $('curStatus').className = 'status-pill ' + st;
   });
-  document.addEventListener('keydown', (e) => {
+  document.addEventListener('keydown', onKey);
+  function onKey(e) {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 's') { e.preventDefault(); saveSession(e.shiftKey); return; }
     if ($('viewAnnotate').classList.contains('hidden') || $('tipDlg').open) return;
     // shortcuts are off while typing (notes, gaze #), so "a", "d", "u" can be typed normally
@@ -1354,12 +1374,12 @@
     }
     if (k === ' ') {
       // blur first, or the focused button / checkbox would also react to this Space
-      e.preventDefault(); if (el !== document.body && el.blur) el.blur();
+      e.preventDefault(); if (el !== (el.ownerDocument || el).body && el.blur) el.blur();
       if (scan) endScan(false); else if (sel && canPlay()) togglePlay(); else startScan();
       return;
     }
     if (/^[0-9]$/.test(k) && !e.shiftKey) {   // number keys pick the tag with that number (L1, or L2 after a device tag)
-      const tag = document.querySelector('#tagsL1 .tag[data-key="' + k + '"], #tagsL2 .tag[data-key="' + k + '"]');
+      const tag = $('tagsL1').querySelector('.tag[data-key="' + k + '"]') || $('tagsL2').querySelector('.tag[data-key="' + k + '"]');
       if (tag) { e.preventDefault(); tag.click(); }
       return;
     }
@@ -1368,7 +1388,7 @@
     else if (k === 'u') { e.preventDefault(); toggleUnsure(); }
     else if (k === 'b') { e.preventDefault(); backToUnmarked(); }
     else if (k === 'q') { e.preventDefault(); toggleL1Open(); }
-  });
+  }
 
   // expose a few internals for automated testing only
   // ---------- optional: keep Pupil Cloud's Manual Mapper on the same fixation ----------
@@ -1468,7 +1488,7 @@
       return;
     }
     clearTimeout(advanceTimer); chunk = null;
-    if (document.activeElement === $('notes')) $('notes').blur();
+    if (activeEl() === $('notes')) $('notes').blur();
     scan = { a: S.idx, k: S.idx, timer: null };
     scanStep();
   }
@@ -1528,6 +1548,48 @@
   $('btnScanStop').addEventListener('click', () => endScan(false));
   $('btnScanCancel').addEventListener('click', cancelScan);
 
+  // ---------- pop-out: the coding card in a small window that stays on top (Chrome's Document
+  // Picture-in-Picture). The card's elements move into that window and back; everything else (saving,
+  // Pupil sync, the gaze list) keeps running in this page.
+  const canPop = () => 'documentPictureInPicture' in window;
+  async function popOut() {
+    if (pipWin || !canPop()) return;
+    let w;
+    try { w = await window.documentPictureInPicture.requestWindow({ width: 400, height: 620 }); }
+    catch (e) { toast('Could not open the pop-out window: ' + ((e && e.message) || e)); return; }
+    const d = w.document;
+    d.title = 'Gaze Annotator';
+    for (const st of document.querySelectorAll('style')) d.head.appendChild(st.cloneNode(true));
+    d.body.className = 'compact pip';
+    const bar = d.createElement('div'); bar.className = 'pipbar';
+    const prog = d.createElement('span'); prog.id = 'pipProgress'; prog.className = 'small';
+    const save = d.createElement('button'); save.className = 'btn primary'; save.textContent = 'Save'; save.title = 'Save to your session file (Ctrl/Cmd+S)';
+    const back = d.createElement('button'); back.className = 'btn'; back.textContent = 'Back'; back.title = 'Put the coding panel back in the main window';
+    save.addEventListener('click', () => saveSession(false));
+    back.addEventListener('click', () => w.close());
+    bar.append(prog, save, back);
+    const card = document.querySelector('.card.ann');
+    pipWin = w; pipDoc = d;
+    d.body.append(bar, card, $('toast'));
+    d.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', bringBack);
+    $('poppedNote').classList.remove('hidden'); $('btnPop').classList.add('hidden');
+    renderProgress(); renderCurrent();
+  }
+  function bringBack() {
+    if (!pipWin) return;
+    const w = pipWin, d = pipDoc, card = d.querySelector('.card.ann'), t = d.getElementById('toast');
+    pipWin = null; pipDoc = null;
+    if (card) $('poppedNote').after(card);
+    if (t) document.body.appendChild(t);
+    $('poppedNote').classList.add('hidden');
+    $('btnPop').classList.toggle('hidden', $('viewAnnotate').classList.contains('hidden') || !canPop());
+    renderCurrent();
+    if (!w.closed) w.close();
+  }
+  $('btnPop').addEventListener('click', popOut);
+  $('btnPopBack').addEventListener('click', bringBack);
+
   $('playSecs').addEventListener('change', (e) => { S.playSecs = e.target.value; S.playSecs = playSecs(); e.target.value = S.playSecs; save(); });
 
   // ---------- little messages and celebrations (just for fun) ----------
@@ -1542,13 +1604,14 @@
   function confetti(n, fromEl) {
     const calm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (calm) n = Math.ceil(n / 2);
-    const cv = document.createElement('canvas'); cv.className = 'confetti';
-    const W = innerWidth, H = innerHeight, dpr = window.devicePixelRatio || 1;
-    cv.width = W * dpr; cv.height = H * dpr; document.body.appendChild(cv);
+    const host = pipWin || window, hdoc = host.document;
+    const cv = hdoc.createElement('canvas'); cv.className = 'confetti';
+    const W = host.innerWidth, H = host.innerHeight, dpr = host.devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = H * dpr; hdoc.body.appendChild(cv);
     const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
-    const css = getComputedStyle(document.documentElement);
+    const css = host.getComputedStyle(hdoc.documentElement);
     const colors = ['--accent', '--done', '--unsure', '--partial', '--l2'].map((v) => css.getPropertyValue(v).trim());
-    const box = fromEl && fromEl.getBoundingClientRect();
+    const box = fromEl && fromEl.ownerDocument === hdoc && fromEl.getBoundingClientRect();   // else burst from the middle
     const ox = box ? box.left + box.width / 2 : W / 2, oy = box ? box.top + box.height / 2 : H * 0.3;
     const parts = Array.from({ length: n }, () => {
       const a = Math.random() * Math.PI * 2, s = (2 + Math.random() * (box ? 6 : 11)) * (calm ? 0.5 : 1);
@@ -1562,7 +1625,7 @@
         p.vy += calm ? 0.08 : 0.22; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
         ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
       }
-      if (t < life) requestAnimationFrame(frame); else cv.remove();
+      if (t < life) host.requestAnimationFrame(frame); else cv.remove();
     })(t0);
   }
   const CHEERS = ['Nice work!', 'Keep it up!', 'Great progress!', 'Looking good!', "You're on a roll!", 'Steady and strong!'];
@@ -1612,7 +1675,7 @@
   };
   window.addEventListener('resize', fitLayout); fitLayout();
   $('btnMore').addEventListener('click', () => {
-    const f = document.querySelector('.foot'); f.classList.toggle('more');
+    const f = $('btnMore').closest('.foot'); f.classList.toggle('more');
     $('btnMore').setAttribute('aria-expanded', String(f.classList.contains('more')));
   });
   $('dictCard').classList.toggle('hidden', DICT_LOCKED);
