@@ -30,6 +30,8 @@ For each gaze:
 4. **Unsure**: click it, or press **U**, if you're not confident in this gaze's codes. It's exported as Y/N. This is different from any "unclear" or "can't tell" tag in your dictionary: use those tags when they describe the gaze, and the Unsure flag when you doubt your own coding.
 5. **Notes** (optional): any feedback on this gaze.
 
+**Number keys:** each L1 tag shows a small number. Press **1**–**9** (or **0** for the tenth) to pick it. When you pick a device tag, the L1 row folds down to that tag and the numbers move to the L2 tags, so a device gaze is two key presses (e.g. **5** then **2**). **Q** (or *Change L1*) opens the L1 row again; pressing Q again folds it back. Number keys also work on a selected chunk.
+
 Clicking a selected button again un-selects it. **Clear gaze** (right of Notes) removes all codes and the note from the gaze; until you move on, the same button reads **Undo clear** and puts them back.
 
 ### Scan ahead with Space (fastest, needs Sync Pupil)
@@ -55,6 +57,15 @@ When a run of gazes all get the same codes (or use *Scan ahead* above):
 **The selection plays in Pupil by itself** (needs Sync Pupil, see below): as soon as you finish dragging or Shift+clicking, Pupil shows each selected gaze in turn, every 1 second by default. Change the seconds in the *s/gaze* box at the bottom (0.3 to 10). The gaze on screen gets a blue bar in the list, and the top reads *▶ Playing 102*. **Space** pauses and resumes, or plays the range again once it has finished. Playback stops at the end of the range, on **Esc**, when you pick a tag, or if Pupil can't find a fixation. The selection stays, so you can code the whole range straight after watching it.
 
 A gaze counts as **complete** (green dot) when it has L1, plus L2 if L1 is a device. A gaze flagged **Unsure** also counts as complete, so it's included in the progress bar and skipped by Next incomplete, but it's shown in **blue** (blue dot and *unsure* label) so unsure items stand out. A yellow dot means started but incomplete. A grey dot means not started. A `?` in the list marks gazes flagged Unsure.
+
+### Small windows
+If you make the app's window narrow (under about 560 px, e.g. a thin strip beside Pupil Cloud), it turns into a **compact panel**:
+- **Kept:** the coding loop. That's the gaze and ◀ ▶ at the top, the tag rows, Unsure and notes (the notes box grows when you click it), Sync Pupil and the speed.
+- **Hidden:** the gaze list and tag definitions. Hover a tag to see its definition.
+- **Behind ⋯** (bottom right): the other settings, Tips and the shortcut list.
+- **The L2 row** appears only once a device tag is picked.
+
+A short but wide window keeps the gaze list and only tightens the spacing. Make the window bigger again and the full layout comes back.
 
 ### Moving around
 The whole screen fits in one browser window with no scrolling, except the gaze list on the left, and stays usable in half a screen (Chrome split view). The navigation buttons are at the top right of the coding card. The bottom bar lists the keyboard shortcuts in short form; hover over one for what it does.
