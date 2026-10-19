@@ -65,6 +65,8 @@ If you make the app's window narrow (under about 560 px, e.g. a thin strip besid
 - **Behind ⋯** (bottom right): the other settings, Tips and the shortcut list.
 - **The L2 row** appears only once a device tag is picked.
 
+Narrower still (under about 400 px, a thin sidebar), the tags become a tidy list: one per line with its key on the left, two across when there's room, and long names cut short with "…" (hover for the full name). The header shrinks to ⚙ (Setup), the progress and Save, and the status shows as a coloured dot. While scanning, Esc cancels.
+
 A short but wide window keeps the gaze list and only tightens the spacing. Make the window bigger again and the full layout comes back.
 
 **Pop out (Chrome):** **⧉ Pop out** at the top moves the coding panel into a small window that stays on top of everything else, so Pupil Cloud can stay full screen.

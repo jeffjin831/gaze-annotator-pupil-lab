@@ -286,12 +286,51 @@
   body.compact .foot:not(.more) #btnTip, body.compact .foot:not(.more) .keys { display: none; }
   body.compact .foot.more .keys { display: flex; flex-wrap: wrap; white-space: normal; gap: 4px 10px; margin-left: 0; }
   body.compact .syncstate { max-width: 150px; }
+  .seg .ico { display: none; }
+
+  /* ---- sidebar: a very narrow window (under 400 px, e.g. a strip beside Pupil Cloud). Tags become a
+          tidy list (one line each, the key on the left, two across when there is room), the header and
+          top line shrink to icons, and nothing scrolls sideways ---- */
+  body.slim .card.ann { overflow-x: hidden; padding: 6px 8px; }
+  body.slim header { gap: 6px; padding: 5px 6px; }
+  body.slim #btnAnnotate, body.slim .seg .lbl, body.slim #btnPop { display: none; }
+  body.slim .seg .ico { display: inline; }
+  body.slim .seg button { padding: 2px 8px; font-size: 14px; }
+  body.slim #hdrProgress { min-width: 0; }
+  body.slim main { padding: 5px 6px; }
+  body.slim .topbar { flex-wrap: nowrap; gap: 6px; }
+  body.slim .where { flex: 1 1 auto; gap: 5px; }
+  body.slim #curPrompt { display: none; }   /* the prompt, or "3 selected": the range and the tooltip say it */
+  body.slim .where .gaze { font-size: 14px; }
+  /* status as a coloured dot (the word is in its tooltip); a selection shows its range without the prompt */
+  body.slim .status-pill { font-size: 0; width: 10px; height: 10px; padding: 0; border: 0; background: var(--empty); }
+  body.slim .status-pill.done { background: var(--done); } body.slim .status-pill.partial { background: var(--partial); }
+  body.slim .status-pill.unsure { background: var(--unsure); }
+  body.slim #curGaze .pp { display: none; }
+  body.slim #navMain, body.slim #batchBtns, body.slim #scanBtns { gap: 4px; flex: none; }
+  body.slim #navMain .lbl { display: none; }
+  body.slim .navbtns .btn { padding: 2px 8px; }
+  body.slim #playWrap, body.slim .navbtns kbd { display: none; }
+  body.slim .scanstate { font-size: 11.5px; }
+  body.slim .topbar.scanning .where, body.slim #btnScanCancel { display: none; }   /* Esc still cancels */
+  body.slim #scanBtns { margin-left: 0; flex: 1 1 auto; justify-content: space-between; }
+  body.slim .lvname b { font-size: 11.5px; }
+  body.slim #tagsL1, body.slim #tagsL2, body.slim #tagsL3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 3px; }
+  body.slim .tags .tag { display: block; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 3px 7px; font-size: 12.5px; }
+  body.slim .tags .linkbtn { justify-self: start; }
+  body.slim .flagrow { flex-wrap: wrap; }
+  body.slim .flagrow .clearbtn { margin-left: auto; }
+  body.slim textarea#notes { order: 3; flex: 1 1 100%; width: 100%; }
+  body.slim .foot .opts { gap: 4px 8px; }
+  body.slim .foot label .lbl { display: none; }
+  body.slim .syncstate { max-width: 90px; font-size: 11.5px; }
+  body.slim #playSecs { width: 42px; }
 </style>
 </head>
 <body>
 <header>
   <h1>Gaze Annotator</h1>
-  <div class="seg"><button id="btnSetup">Setup</button><button id="btnAnnotate">Annotate</button></div>
+  <div class="seg"><button id="btnSetup" title="Setup"><span class="ico" aria-hidden="true">&#9881;</span><span class="lbl">Setup</span></button><button id="btnAnnotate">Annotate</button></div>
   <div id="hdrProgress"><div class="bar"><div id="barFill"></div></div><span id="progressText" class="small"></span></div>
   <span class="spacer" id="hdrSpacer"></span>
   <span id="saved"></span>
@@ -390,8 +429,8 @@
           <button class="btn" id="btnScanCancel" title="Stop without selecting (Esc)">Cancel <kbd>Esc</kbd></button>
         </div>
         <div class="navbtns" id="navMain">
-          <button class="btn" id="btnPrev" title="Previous gaze (&larr; or A)">&larr; Prev</button>
-          <button class="btn primary" id="btnNext" title="Next gaze (&rarr; or D)">Next &rarr;</button>
+          <button class="btn" id="btnPrev" title="Previous gaze (&larr; or A)">&larr;<span class="lbl"> Prev</span></button>
+          <button class="btn primary" id="btnNext" title="Next gaze (&rarr; or D)"><span class="lbl">Next </span>&rarr;</button>
           <button class="btn" id="btnNextTodo">Next incomplete</button>
           <input type="number" id="jump" placeholder="Gaze #" title="Go to gaze number">
           <button class="btn" id="btnJump">Go</button>
@@ -423,7 +462,7 @@
         <div class="opts">
           <label title="Move to the next gaze as soon as the current one is complete"><input type="checkbox" id="autoAdvance"> Auto-advance</label>
           <label title="Turn on when coding L3 (e.g. in a second round): progress and Next incomplete then also count gazes missing L3"><input type="checkbox" id="requireL3"> Require L3</label>
-          <label id="syncWrap" class="hidden" title="Moves Pupil Cloud's Manual Mapper to the same fixation as the gaze you are coding (needs the Pupil sync extension, switched on for the Manual Mapper tab)"><input type="checkbox" id="syncPupil"> Sync Pupil</label>
+          <label id="syncWrap" class="hidden" title="Moves Pupil Cloud's Manual Mapper to the same fixation as the gaze you are coding (needs the Pupil sync extension, switched on for the Manual Mapper tab)"><input type="checkbox" id="syncPupil"> Sync<span class="lbl"> Pupil</span></label>
           <label id="speedWrap" class="hidden" title="How long Pupil shows each gaze when you scan ahead (Space) or play selected gazes"><input type="number" id="playSecs" min="0.3" max="10" step="0.5" aria-label="Seconds per gaze"> s/gaze</label>
           <span id="syncState" class="syncstate"></span>
           <button type="button" class="linkbtn" id="btnTip" title="How to set up Chrome, the extension and split view">Tips</button>
@@ -926,13 +965,15 @@
     const rows = selRows(), n = rows.length, first = rows[0], last = rows[n - 1];
     $('curPrompt').textContent = n + ' selected';
     $('curPrompt').classList.add('batch-note');
-    $('curGaze').textContent = first.p === last.p ? promptLabel(first.p) + ' · ' + first.g + '–' + last.g
-      : promptLabel(first.p) + ' ' + first.g + ' – ' + promptLabel(last.p) + ' ' + last.g;
+    if (first.p === last.p) {   // the prompt part is dropped in the narrow sidebar layout
+      const pp = document.createElement('span'); pp.className = 'pp'; pp.textContent = promptLabel(first.p) + ' · ';
+      $('curGaze').replaceChildren(pp, first.g + '–' + last.g);
+    } else $('curGaze').textContent = promptLabel(first.p) + ' ' + first.g + ' – ' + promptLabel(last.p) + ' ' + last.g;
     const coded = rows.filter((r) => statusOf(r) !== 'empty').length, done = rows.filter(isDone).length;
     $('curPos').textContent = '';
     $('curPrompt').parentNode.title = n + ' gazes selected (' + coded + ' already coded). Codes you pick now go to all of them.';
     const pill = $('curStatus'); pill.className = 'status-pill ' + (done === n ? 'done' : done ? 'partial' : '');
-    pill.textContent = done + '/' + n + ' complete';
+    pill.textContent = done + '/' + n + ' complete'; pill.title = pill.textContent;
     const mixed = 'Mixed in this selection - picking a tag sets it on all ' + n + ' gazes.';
     const c1 = common('l1'), step2 = !!c1 && needsL2(c1) && !l1Open;
     renderTags(1, c1 || '', (v) => pick('l1', v), { collapsed: step2, numbered: !step2 }); if (c1 === null) $('defL1').textContent = mixed;
@@ -990,7 +1031,7 @@
 
   function renderCurrent() {
     $('navMain').classList.toggle('hidden', !!sel || !!scan); $('batchBtns').classList.toggle('hidden', !sel);
-    $('scanBtns').classList.toggle('hidden', !scan);
+    $('scanBtns').classList.toggle('hidden', !scan); $('scanBtns').parentNode.classList.toggle('scanning', !!scan);
     if (scan) $('scanState').textContent = '▶ Scanning ' + S.rows[scan.a].g + (scan.k > scan.a ? '–' + S.rows[scan.k].g : '');
     renderPlay();
     if (sel) { renderBulk(); return; }
@@ -1003,7 +1044,7 @@
     $('curPos').textContent = (S.idx + 1) + '/' + S.rows.length;
     const st = statusOf(r); const pill = $('curStatus');
     pill.className = 'status-pill ' + st;
-    pill.textContent = st === 'done' ? 'complete' : st === 'unsure' ? 'unsure' : st === 'partial' ? (r.l1 && needsL2(r.l1) && !r.l2 ? 'needs L2' : r.l1 && S.requireL3 && !r.l3 ? 'needs L3' : 'incomplete') : 'not started';
+    pill.title = pill.textContent = st === 'done' ? 'complete' : st === 'unsure' ? 'unsure' : st === 'partial' ? (r.l1 && needsL2(r.l1) && !r.l2 ? 'needs L2' : r.l1 && S.requireL3 && !r.l3 ? 'needs L3' : 'incomplete') : 'not started';
     // step 2 = a device L1 is chosen: L1 folds down to that tag and the number keys pick L2 (Q goes back)
     const step2 = needsL2(r.l1) && !l1Open;
     renderTags(1, r.l1, (v) => pick('l1', v), { collapsed: step2, numbered: !step2 });
@@ -1573,6 +1614,8 @@
     d.body.append(bar, card, $('toast'));
     d.addEventListener('keydown', onKey);
     w.addEventListener('pagehide', bringBack);
+    const fitPip = () => d.body.classList.toggle('slim', w.innerWidth < 400);
+    w.addEventListener('resize', fitPip); fitPip();
     $('poppedNote').classList.remove('hidden'); $('btnPop').classList.add('hidden');
     renderProgress(); renderCurrent();
   }
@@ -1671,6 +1714,7 @@
   const fitLayout = () => {
     const narrow = innerWidth < 560;
     document.body.classList.toggle('compact', narrow);
+    document.body.classList.toggle('slim', innerWidth < 400);
     document.body.classList.toggle('short', !narrow && innerHeight < 520);
   };
   window.addEventListener('resize', fitLayout); fitLayout();
