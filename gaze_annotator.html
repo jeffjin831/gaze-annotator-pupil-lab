@@ -238,7 +238,7 @@
 
   /* number keys on the L1 chips */
   .tag[data-key]::before { content: attr(data-key); display: inline-block; min-width: 1.2em; margin-right: 5px; padding: 0 3px;
-    font: 10.5px/1.45 ui-monospace, monospace; text-align: center; border: 1px solid var(--line); border-radius: 4px; opacity: .65; }
+    font: 10.5px/1.45 ui-monospace, monospace; text-transform: uppercase; text-align: center; border: 1px solid var(--line); border-radius: 4px; opacity: .65; }
   .tag[aria-pressed="true"][data-key]::before { border-color: currentColor; }
   #btnMore { display: none; font-size: 16px; line-height: 1; padding: 0 4px; }
   .card.popped { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; justify-content: center; }
@@ -432,7 +432,7 @@
         <div class="keys" title="Keyboard shortcuts (off while you type in Notes or the Gaze # box). Drag or Shift+click in the gaze list to select several gazes.">
           <span title="Previous / next gaze (the arrow keys work too)"><kbd>A</kbd><kbd>D</kbd> move</span>
           <span title="Back to the first uncoded gaze behind you"><kbd>B</kbd> back</span>
-          <span title="Pick a tag by the number on it (0 = the tenth): L1 first; after a device tag, the L2 tags"><kbd>1</kbd>&ndash;<kbd>9</kbd> tag</span>
+          <span title="Pick a tag by the key shown on it: 1-9, 0, then I O P - for tags 11-14. L1 first; after a device tag, the L2 tags"><kbd>1</kbd>&ndash;<kbd>9</kbd> tag</span>
           <span title="Back to the L1 choice after a device tag (press again to return to L2)"><kbd>Q</kbd> L1</span>
           <span title="Flag the gaze as Unsure"><kbd>U</kbd> unsure</span>
           <span title="Scan ahead: Pupil plays the next gazes; press Space again when the look changes and the gazes before it are selected as one chunk (Shift+A / Shift+D trims or extends it). With gazes selected: replay them."><kbd>Space</kbd> scan</span>
@@ -958,7 +958,9 @@
     $('btnClearGaze').disabled = !rows.some((r) => r.l1 || r.l2 || r.l3 || r.u || r.notes);
   }
 
-  // opts.numbered: this row answers the number keys 1-9, 0 (only one row at a time);
+  // keys for tags 1-14 of a row: the number row, then I O P - under / beside 8 9 0 (right hand)
+  const TAG_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'i', 'o', 'p', '-'];
+  // opts.numbered: this row answers the tag keys (only one row at a time);
   // opts.collapsed: show just the chosen tag and a "Change (Q)" link (L1 once a device tag is picked)
   function renderTags(n, selected, onPick, opts) {
     opts = opts || {};
@@ -971,7 +973,7 @@
       if (n === 1 && needsL2(it.label)) b.classList.add('gate');
       if (it.unknown) b.classList.add('unknown');
       b.textContent = it.label; b.title = it.def || '';
-      if (opts.numbered && i < 10 && !it.unknown) { b.dataset.key = String((i + 1) % 10); b.title = '(' + b.dataset.key + ') ' + b.title; }   // number keys 1-9, 0
+      if (opts.numbered && i < TAG_KEYS.length && !it.unknown) { b.dataset.key = TAG_KEYS[i]; b.title = '(' + TAG_KEYS[i].toUpperCase() + ') ' + b.title; }
       b.setAttribute('aria-pressed', String(it.label === selected));
       b.addEventListener('click', () => onPick(it.label));
       box.appendChild(b);
@@ -1378,7 +1380,7 @@
       if (scan) endScan(false); else if (sel && canPlay()) togglePlay(); else startScan();
       return;
     }
-    if (/^[0-9]$/.test(k) && !e.shiftKey) {   // number keys pick the tag with that number (L1, or L2 after a device tag)
+    if (TAG_KEYS.includes(k) && !e.shiftKey) {   // tag keys pick the tag showing that key (L1, or L2 after a device tag)
       const tag = $('tagsL1').querySelector('.tag[data-key="' + k + '"]') || $('tagsL2').querySelector('.tag[data-key="' + k + '"]');
       if (tag) { e.preventDefault(); tag.click(); }
       return;

@@ -30,7 +30,7 @@ For each gaze:
 4. **Unsure**: click it, or press **U**, if you're not confident in this gaze's codes. It's exported as Y/N. This is different from any "unclear" or "can't tell" tag in your dictionary: use those tags when they describe the gaze, and the Unsure flag when you doubt your own coding.
 5. **Notes** (optional): any feedback on this gaze.
 
-**Number keys:** each L1 tag shows a small number. Press **1**–**9** (or **0** for the tenth) to pick it. When you pick a device tag, the L1 row folds down to that tag and the numbers move to the L2 tags, so a device gaze is two key presses (e.g. **5** then **2**). **Q** (or *Change L1*) opens the L1 row again; pressing Q again folds it back. Number keys also work on a selected chunk.
+**Tag keys:** each L1 tag shows a small key. Press **1**–**9** and **0** for the first ten tags, then **I**, **O**, **P** and **-** for tags 11–14 (right hand, under and beside 8 9 0). When you pick a device tag, the L1 row folds down to that tag and the numbers move to the L2 tags, so a device gaze is two key presses (e.g. **5** then **2**). **Q** (or *Change L1*) opens the L1 row again; pressing Q again folds it back. Number keys also work on a selected chunk.
 
 Clicking a selected button again un-selects it. **Clear gaze** (right of Notes) removes all codes and the note from the gaze; until you move on, the same button reads **Undo clear** and puts them back.
 
