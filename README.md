@@ -56,7 +56,7 @@ When a run of gazes all get the same codes (or use *Scan ahead* above):
 
 **The selection plays in Pupil by itself** (needs Sync Pupil, see below): as soon as you finish dragging or Shift+clicking, Pupil shows each selected gaze in turn, every 1 second by default. Change the seconds in the *s/gaze* box at the bottom (0.3 to 10). The gaze on screen gets a blue bar in the list, and the top reads *▶ Playing 102*. **Space** pauses and resumes, or plays the range again once it has finished. Playback stops at the end of the range, on **Esc**, when you pick a tag, or if Pupil can't find a fixation. The selection stays, so you can code the whole range straight after watching it.
 
-A gaze counts as **complete** (green dot) when it has L1, plus L2 if L1 is a device. A gaze flagged **Unsure** also counts as complete, so it's included in the progress bar and skipped by Next incomplete, but it's shown in **blue** (blue dot and *unsure* label) so unsure items stand out. A yellow dot means started but incomplete. A grey dot means not started. A `?` in the list marks gazes flagged Unsure.
+A gaze counts as **complete** (green dot) when it has L1, plus L2 if L1 is a device. Some device tags can have L2 marked optional by your coordinator; they show a hollow arrow (▹) and the L2 row says *optional for this tag*. A gaze flagged **Unsure** also counts as complete, so it's included in the progress bar and skipped by Next incomplete, but it's shown in **blue** (blue dot and *unsure* label) so unsure items stand out. A yellow dot means started but incomplete. A grey dot means not started. A `?` in the list marks gazes flagged Unsure.
 
 ### Small windows
 If you make the app's window narrow (under about 560 px, e.g. a thin strip beside Pupil Cloud), it turns into a **compact panel**:
@@ -169,6 +169,7 @@ Save first. Then go to *Setup → Resume previous work → Start a new session*,
 - A plain `python tools/build.py` always builds the public package with the example tags, and stops if any definition from `private/dictionary.json` would end up in it.
 - Workbook format: column **A** is the level (`L1_…`, `L2_…`, `L3_…`), **B** is the tag text (exactly what appears on the button and in the export), and **C onward** is the definition and guidance. Other rows are ignored. A loaded workbook uses its last sheet that has `L1_` rows.
 - **L2 buttons appear for any L1 tag whose name contains "Device"**, so a new tag such as `Device-Smartwatch` gets L2 automatically.
+- **Optional L2:** in `private/dictionary.json`, add `"l2Optional": true` to an L1 tag (e.g. a paper or someone else's device). Its L2 tags are still offered, but a gaze with that L1 counts as complete without one.
 - **L3_Gaze_Context** options come from `L3_…` rows; if a loaded workbook has none, the built-in L3 list is used.
 - Export column names are fixed by the template above, whatever the level names are in the workbook.
 - **Study code in file names:** `filePrefix` in `private/dictionary.json` (e.g. your study's short code) replaces the default `STUDY` in every file name; a code ending in two digits (e.g. `ABC26`) also tells the app the year when a session is reopened.

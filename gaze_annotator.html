@@ -151,6 +151,7 @@
   .tag[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
   .tag.gate::after { content: " \25B8"; color: var(--l2); }
   .tag.gate[aria-pressed="true"]::after { color: inherit; }
+  .tag.gate-opt::after { content: " \25B9"; }   /* hollow arrow: L2 offered but optional */
   .tag.unknown { border-style: dashed; border-color: var(--danger); }
   #btnUnsure[aria-pressed="true"] { background: var(--unsure); border-color: var(--unsure); color: #ffffff; }
   .placeholder { color: var(--muted); font-size: 12.5px; font-style: italic; }
@@ -442,7 +443,7 @@
         <div><div class="tags" id="tagsL1"></div><div class="def" id="defL1"></div></div>
       </div>
       <div class="lv" id="secL2">
-        <div class="lvname"><b id="nameL2">L2</b><span>device tags (&#9656;) only</span></div>
+        <div class="lvname"><b id="nameL2">L2</b><span id="hintL2">device tags (&#9656;) only</span></div>
         <div><div class="tags" id="tagsL2"></div><div class="def" id="defL2"></div></div>
       </div>
       <div class="lv" id="secL3">
@@ -530,7 +531,7 @@
       { label: 'Person-Peer', def: 'Gaze is on another participant.' },
       { label: 'Device-Laptop', def: 'Gaze is on a laptop (screen or keyboard).' },
       { label: 'Device-Phone', def: 'Gaze is on a phone.' },
-      { label: 'Device-Paper', def: 'Gaze is on paper or other writing material.' },
+      { label: 'Device-Paper', def: 'Gaze is on paper or other writing material.', l2Optional: true },
       { label: 'Unclear', def: 'The target cannot be determined.' },
       { label: 'Glasses off', def: 'The eye tracker is not being worn.' } ] },
     L2: { name: 'L2_Device_Activity', items: [
@@ -594,7 +595,10 @@
   // ---------- dictionary ----------
   const dict = () => (S.dictSheets && S.dictSheets[S.dictSheet]) || null;
   const lvl = (n) => { const d = dict(); return d ? d['L' + n] : null; };
-  const needsL2 = (l1) => !!l1 && /device/i.test(l1) && !!lvl(2) && lvl(2).items.length > 0;
+  // hasL2: the L2 tags apply to this L1 (any L1 containing "Device"); needsL2: they are also required.
+  // A dictionary can mark an L1 tag l2Optional: its L2 tags are offered, but the gaze is complete without one.
+  const hasL2 = (l1) => !!l1 && /device/i.test(l1) && !!lvl(2) && lvl(2).items.length > 0;
+  const needsL2 = (l1) => hasL2(l1) && !((lvl(1) && lvl(1).items.find((it) => it.label === l1)) || {}).l2Optional;
   const colName = (n) => COLS[n];
   // prompts are numbers ("1", "2", ...); accept "Prompt 3" from older files
   const promptNum = (v) => { const t = String(v == null ? '' : v).trim(); const m = t.match(/^(?:prompt)?\s*#?\s*(\d+)$/i); return m ? String(Number(m[1])) : t; };
@@ -940,9 +944,9 @@
     snapshot();
     const on = common(field) !== value, now = new Date().toISOString();   // the tag all of them already have toggles off
     selRows().forEach((r) => {
-      if (field === 'l2' && !needsL2(r.l1)) return;
+      if (field === 'l2' && !hasL2(r.l1)) return;
       r[field] = on ? value : ''; r.t = now;
-      if (field === 'l1' && !needsL2(r.l1)) r.l2 = '';
+      if (field === 'l1' && !hasL2(r.l1)) r.l2 = '';
     });
     bulkChanged();
   }
@@ -975,14 +979,15 @@
     const pill = $('curStatus'); pill.className = 'status-pill ' + (done === n ? 'done' : done ? 'partial' : '');
     pill.textContent = done + '/' + n + ' complete'; pill.title = pill.textContent;
     const mixed = 'Mixed in this selection - picking a tag sets it on all ' + n + ' gazes.';
-    const c1 = common('l1'), step2 = !!c1 && needsL2(c1) && !l1Open;
+    const c1 = common('l1'), step2 = !!c1 && hasL2(c1) && !l1Open;
+    $('hintL2').textContent = c1 && hasL2(c1) && !needsL2(c1) ? 'optional for this tag' : 'device tags (▸) only';
     renderTags(1, c1 || '', (v) => pick('l1', v), { collapsed: step2, numbered: !step2 }); if (c1 === null) $('defL1').textContent = mixed;
-    $('secL2').classList.toggle('na', !rows.some((r) => needsL2(r.l1)));
-    if (rows.every((r) => needsL2(r.l1))) {
+    $('secL2').classList.toggle('na', !rows.some((r) => hasL2(r.l1)));
+    if (rows.every((r) => hasL2(r.l1))) {
       const c2 = common('l2'); renderTags(2, c2 || '', (v) => pick('l2', v), { numbered: step2 }); if (c2 === null) $('defL2').textContent = mixed;
     } else {
       const ph = document.createElement('span'); ph.className = 'placeholder';
-      ph.textContent = rows.some((r) => needsL2(r.l1))
+      ph.textContent = rows.some((r) => hasL2(r.l1))
         ? 'Only some selected gazes have a device L1 - give them all the same device L1 first, or set L2 one gaze at a time.'
         : 'Pick an L1 device tag (▸) to code device activity.';
       $('tagsL2').replaceChildren(ph); $('defL2').textContent = '';
@@ -1010,9 +1015,10 @@
     if (opts.collapsed) items = items.filter((it) => it.label === selected);
     items.forEach((it, i) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'tag';
-      if (n === 1 && needsL2(it.label)) b.classList.add('gate');
+      if (n === 1 && hasL2(it.label)) b.classList.add('gate');
       if (it.unknown) b.classList.add('unknown');
       b.textContent = it.label; b.title = it.def || '';
+      if (n === 1 && hasL2(it.label) && it.l2Optional) { b.classList.add('gate-opt'); b.title += (b.title ? ' ' : '') + '(L2 optional)'; }
       if (opts.numbered && i < TAG_KEYS.length && !it.unknown) { b.dataset.key = TAG_KEYS[i]; b.title = '(' + TAG_KEYS[i].toUpperCase() + ') ' + b.title; }
       b.setAttribute('aria-pressed', String(it.label === selected));
       b.addEventListener('click', () => onPick(it.label));
@@ -1046,12 +1052,13 @@
     pill.className = 'status-pill ' + st;
     pill.title = pill.textContent = st === 'done' ? 'complete' : st === 'unsure' ? 'unsure' : st === 'partial' ? (r.l1 && needsL2(r.l1) && !r.l2 ? 'needs L2' : r.l1 && S.requireL3 && !r.l3 ? 'needs L3' : 'incomplete') : 'not started';
     // step 2 = a device L1 is chosen: L1 folds down to that tag and the number keys pick L2 (Q goes back)
-    const step2 = needsL2(r.l1) && !l1Open;
+    const step2 = hasL2(r.l1) && !l1Open;
     renderTags(1, r.l1, (v) => pick('l1', v), { collapsed: step2, numbered: !step2 });
     // the L2 row keeps its place so nothing below it moves; buttons appear only for device L1 tags
     // (the compact panel hides the row while it is not needed)
-    $('secL2').classList.toggle('na', !(needsL2(r.l1) || r.l2));
-    if (needsL2(r.l1) || r.l2) renderTags(2, r.l2, (v) => pick('l2', v), { numbered: step2 });
+    $('secL2').classList.toggle('na', !(hasL2(r.l1) || r.l2));
+    $('hintL2').textContent = hasL2(r.l1) && !needsL2(r.l1) ? 'optional for this tag' : 'device tags (▸) only';
+    if (hasL2(r.l1) || r.l2) renderTags(2, r.l2, (v) => pick('l2', v), { numbered: step2 });
     else {
       const ph = document.createElement('span'); ph.className = 'placeholder';
       ph.textContent = r.l1 ? 'Not needed: "' + r.l1 + '" is not a device tag.' : 'Pick an L1 device tag (\u25B8) to code device activity.';
@@ -1097,7 +1104,7 @@
   let l1Open = false;
   function toggleL1Open() {
     const l1 = sel ? common('l1') : (cur() && cur().l1);
-    if (!l1 || !needsL2(l1)) return;
+    if (!l1 || !hasL2(l1)) return;
     l1Open = !l1Open; renderCurrent();
   }
   function pick(field, value) {
@@ -1107,7 +1114,7 @@
     const r = cur();
     const selecting = r[field] !== value;
     r[field] = selecting ? value : '';
-    if (field === 'l1' && !needsL2(r.l1)) r.l2 = '';
+    if (field === 'l1' && !hasL2(r.l1)) r.l2 = '';
     touch();
     clearTimeout(advanceTimer);
     if (chunk) { checkChunkDone(); return; }   // a one-gaze chunk from a scan moves on by itself
