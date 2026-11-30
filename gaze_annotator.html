@@ -106,7 +106,13 @@
 
   /* ---- annotate: fills the window, only the gaze list scrolls ---- */
   #viewAnnotate { height: 100%; display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; }
-  #listWrap { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: auto; min-height: 0; }
+  #side { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; }
+  #listWrap { flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: auto; min-height: 0; }
+  .filterbar { flex: none; display: flex; flex-direction: column; gap: 1px; }
+  .filtersel { width: 100%; padding: 3px 6px; font-size: 12.5px; }
+  .filtersel.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  #filterCount { padding-left: 2px; font-size: 11.5px; }
+  #filterCount:empty { display: none; }
   #list { list-style: none; margin: 0; padding: 4px 0; }
   #list li { padding: 2px 10px; cursor: pointer; display: flex; gap: 7px; align-items: center; font-size: 12.5px; }
   #list li:hover { background: var(--btn-hover); }
@@ -186,6 +192,29 @@
   #playState.on { color: var(--unsure); font-weight: 600; }
   #list li.play { box-shadow: inset 4px 0 0 var(--unsure); font-weight: 700; }
 
+  /* ---- review mode: the codes of the gaze on screen, large enough to read beside Pupil ---- */
+  .reviewshow { border: 1px solid var(--accent); border-radius: 9px; padding: 8px 12px 7px; margin-bottom: 8px;
+                background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  .rv-codes { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 21px; font-weight: 700; line-height: 1.25; }
+  #rvL1.none { color: var(--muted); font-weight: 500; font-style: italic; font-size: 16px; }
+  #rvL2 { color: var(--l2); }
+  #rvL2.missing { color: var(--partial); font-size: 14px; font-weight: 600; }
+  .rv-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-top: 3px; font-size: 14px; }
+  .rv-sub:empty { display: none; }
+  #rvUnsure { color: #ffffff; background: var(--unsure); border-radius: 99px; padding: 0 8px; font-size: 12px; font-weight: 600; }
+  #rvNotes { color: var(--muted); font-style: italic; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .rv-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+  .rv-filter label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+  .rv-filter .filtersel { width: auto; max-width: 220px; }
+  #btnRvPlay { min-width: 92px; }
+  .topbar.reviewing .where .gaze { color: var(--accent); }
+  /* review in the pop-out window: a small box of codes to sit beside the Pupil video. The tags are
+     hidden but their keys still work, so a wrong code can be fixed from here too */
+  body.pip.reviewing .card.ann > .lv, body.pip.reviewing .card.ann > .foot { display: none; }
+  body.pip.reviewing .reviewshow { margin-bottom: 0; }
+  body.pip.reviewing .rv-codes { font-size: 24px; }
+  body.pip.reviewing #btnRvPop { display: none; }
+
   /* ---- little messages and celebrations ---- */
   #toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; z-index: 60;
            background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 99px; font-size: 13.5px; font-weight: 600;
@@ -231,8 +260,8 @@
     .card.prompts-card, .ptable { flex: none; }
   }
   @media (max-width: 600px) {
-    #viewAnnotate { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 110px; }
-    #listWrap { order: 2; }
+    #viewAnnotate { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 140px; }
+    #side { order: 2; }
     #saved { display: none; }
     .foot .keys { display: none; }
   }
@@ -276,7 +305,9 @@
   body.compact #progressText .plabel { display: none; }
   body.compact .bar { height: 5px; }
   body.compact #viewAnnotate { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0; }
-  body.compact #listWrap { display: none; }
+  body.compact #side { display: none; }
+  :is(.compact, .short) .reviewshow { padding: 5px 9px; margin-bottom: 5px; }
+  :is(.compact, .short) .rv-codes { font-size: 18px; }
   body.compact .where .gaze { font-size: 15px; }
   body.compact #curPos, body.compact #btnNextTodo, body.compact #jump, body.compact #btnJump { display: none; }
   body.compact .navbtns .btn { padding: 3px 9px; font-size: 12.5px; }
@@ -308,8 +339,10 @@
   body.slim .status-pill.done { background: var(--done); } body.slim .status-pill.partial { background: var(--partial); }
   body.slim .status-pill.unsure { background: var(--unsure); }
   body.slim #curGaze .pp { display: none; }
-  body.slim #navMain, body.slim #batchBtns, body.slim #scanBtns { gap: 4px; flex: none; }
-  body.slim #navMain .lbl { display: none; }
+  body.slim #navMain, body.slim #batchBtns, body.slim #scanBtns, body.slim #reviewBtns { gap: 4px; flex: none; }
+  body.slim #navMain .lbl, body.slim #reviewBtns .lbl, body.slim #reviewState { display: none; }
+  body.slim #btnRvPlay { min-width: 0; }
+  body.slim .rv-filter .filtersel { max-width: 100%; }
   body.slim .navbtns .btn { padding: 2px 8px; }
   body.slim #playWrap, body.slim .navbtns kbd { display: none; }
   body.slim .scanstate { font-size: 11.5px; }
@@ -403,7 +436,13 @@
 
   <!-- ======================= ANNOTATE ======================= -->
   <div id="viewAnnotate" class="hidden">
-    <div id="listWrap"><ul id="list"></ul></div>
+    <div id="side">
+      <div class="filterbar" title="Show only the gazes with one L1 tag (or flagged Unsure), e.g. for a review round. Prev / Next and Review then go through just those gazes.">
+        <select id="filterList" class="filtersel" aria-label="Show gazes"></select>
+        <span id="filterCount" class="small muted"></span>
+      </div>
+      <div id="listWrap"><ul id="list"></ul></div>
+    </div>
     <div class="card popped hidden" id="poppedNote">
       <b>Coding in the pop-out window</b>
       <div class="muted small">The panel floats on top of your other windows. The gaze list here still works: click or drag to move.</div>
@@ -429,13 +468,29 @@
           <button class="btn primary" id="btnScanStop" title="Stop: the gazes before the one on screen become one selection (Space)">Stop <kbd>Space</kbd></button>
           <button class="btn" id="btnScanCancel" title="Stop without selecting (Esc)">Cancel <kbd>Esc</kbd></button>
         </div>
+        <div class="navbtns hidden" id="reviewBtns">
+          <span id="reviewState" class="scanstate"></span>
+          <button class="btn" id="btnRvPrev" title="Previous gaze (&larr; or A)">&larr;</button>
+          <button class="btn primary" id="btnRvPlay" title="Play the gazes one after another in Pupil, or pause (Space)"></button>
+          <button class="btn" id="btnRvNext" title="Next gaze (&rarr; or D)">&rarr;</button>
+          <button class="btn" id="btnRvExit" title="Back to coding (R, or Esc when paused)">Exit<span class="lbl"> review</span></button>
+        </div>
         <div class="navbtns" id="navMain">
           <button class="btn" id="btnPrev" title="Previous gaze (&larr; or A)">&larr;<span class="lbl"> Prev</span></button>
           <button class="btn primary" id="btnNext" title="Next gaze (&rarr; or D)"><span class="lbl">Next </span>&rarr;</button>
           <button class="btn" id="btnNextTodo">Next incomplete</button>
           <input type="number" id="jump" placeholder="Gaze #" title="Go to gaze number">
           <button class="btn" id="btnJump">Go</button>
+          <button class="btn" id="btnReview" title="Review: watch the gazes one by one in Pupil with their codes shown large (R). Use Show (above the gaze list) to review one L1 tag.">&#9655;<span class="lbl"> Review</span></button>
         </div>
+      </div>
+
+      <div class="reviewshow hidden" id="reviewShow" aria-live="polite">
+        <div class="rv-codes"><span id="rvL1"></span><span id="rvL2"></span></div>
+        <div class="rv-sub"><span id="rvL3"></span><span id="rvUnsure">Unsure</span><span id="rvNotes"></span></div>
+        <div class="rv-filter small"><label>Show <select id="filterReview" class="filtersel" aria-label="Show gazes"></select></label>
+          <span class="muted" id="rvHint"></span>
+          <button type="button" class="linkbtn" id="btnRvPop" title="Show these codes in a small window that stays on top, so you can put it right next to the Pupil Cloud video">&#10697; Pop out beside Pupil</button></div>
       </div>
 
       <div class="lv" id="secL1">
@@ -474,7 +529,8 @@
           <span title="Back to the first uncoded gaze behind you"><kbd>B</kbd> back</span>
           <span title="Pick a tag by the key shown on it: 1-9, 0, then U I O P - for tags 11-15. L1 first; after a device tag, the L2 tags"><kbd>1</kbd>&ndash;<kbd>9</kbd> tag</span>
           <span title="Back to the L1 choice after a device tag (press again to return to L2)"><kbd>Q</kbd> L1</span>
-          <span title="Scan ahead: Pupil plays the next gazes; press Space again when the look changes and the gazes before it are selected as one chunk (Shift+A / Shift+D trims or extends it). With gazes selected: replay them."><kbd>Space</kbd> scan</span>
+          <span title="Scan ahead: Pupil plays the next gazes; press Space again when the look changes and the gazes before it are selected as one chunk (Shift+A / Shift+D trims or extends it). With gazes selected: replay them. In Review: play / pause."><kbd>Space</kbd> scan</span>
+          <span title="Review mode: watch the gazes one by one in Pupil with their codes shown large; press R again to go back to coding"><kbd>R</kbd> review</span>
           <span title="Save to your session file"><kbd id="keySave">Ctrl S</kbd> save</span>
         </div>
       </div>
@@ -838,7 +894,7 @@
         (S.dirty ? ', which has UNSAVED changes' : '') + '. Continue?')) return false;
       const known = (n, v) => !v || (lvl(n) && lvl(n).items.some((it) => it.label === v));
       const unknown = rows.filter((r) => !known(1, r.l1) || !known(2, r.l2) || !known(3, r.l3)).length;
-      S.rows = rows; S.prompts = prompts; S.idx = 0;
+      S.rows = rows; S.prompts = prompts; S.idx = 0; S.filter = '';
       if (pt.id) S.recording = pt.id;   // the file replaces the session, so take its participant
       // session date from the file name: a full date if present, else <study code>_<MM-DD>_...; the year
       // comes from two digits ending the study code (e.g. ...26 -> 2026), else from when the file was last saved
@@ -865,14 +921,16 @@
   }
 
   // ---------- annotate view ----------
-  let listItems = [];
+  let listItems = [], listHeads = [];   // listHeads: { li, a, b }, a prompt's heading and its first / last row
   function renderList() {
-    const ul = $('list'); ul.textContent = ''; listItems = [];
+    const ul = $('list'); ul.textContent = ''; listItems = []; listHeads = [];
     let lastP = null;
     S.rows.forEach((r, i) => {
       if (r.p !== lastP) {
         const ph = document.createElement('li'); ph.className = 'ph'; ph.textContent = promptLabel(r.p); ul.appendChild(ph); lastP = r.p;
+        listHeads.push({ li: ph, a: i, b: i });
       }
+      listHeads[listHeads.length - 1].b = i;
       const li = document.createElement('li'); li.dataset.i = i;
       const dot = document.createElement('span'); dot.className = 'dot';
       const g = document.createElement('span'); g.className = 'g'; g.textContent = r.g;
@@ -880,6 +938,7 @@
       li.append(dot, g, lab); ul.appendChild(li); listItems[i] = li;
       updateListItem(i);
     });
+    renderHeads();
   }
   function updateListItem(i) {
     const li = listItems[i], r = S.rows[i]; if (!li || !r) return;
@@ -887,7 +946,72 @@
     li.lastChild.textContent = (r.u ? '? ' : '') + [r.l1, r.l2].filter(Boolean).join(' / ');
     li.classList.toggle('cur', !sel && i === S.idx);
     li.classList.toggle('sel', !!sel && i >= sel.a && i <= sel.b);
+    li.classList.toggle('hidden', !shown(i));
   }
+
+  // ---------- Show: only the gazes with one L1 tag (or any device tag, or flagged Unsure) ----------
+  // S.filter is '' (all gazes), 'l1:<tag>', 'device' or 'unsure'. Prev / Next, Next incomplete and Review
+  // then go through just those gazes. The gaze you are on stays in the list even after you recode it so
+  // it no longer matches; it drops out once you move on.
+  const matches = (r) => {
+    const f = S.filter || '';
+    if (!f) return true;
+    if (f === 'device') return hasL2(r.l1);
+    if (f === 'unsure') return !!r.u;
+    return f.startsWith('l1:') && r.l1 === f.slice(3);
+  };
+  const shown = (i) => i === S.idx || matches(S.rows[i]);
+  // the next (d = 1) or previous (d = -1) row that the filter lets through, or -1
+  function stepMatch(i, d) {
+    for (let k = i + d; k >= 0 && k < S.rows.length; k += d) if (matches(S.rows[k])) return k;
+    return -1;
+  }
+  const filterName = (f) => (f === 'device' ? 'any device tag' : f === 'unsure' ? 'flagged Unsure' : f.slice(3));
+  function renderHeads() {
+    for (const h of listHeads) {
+      let any = !S.filter;
+      for (let k = h.a; k <= h.b && !any; k++) any = shown(k);
+      h.li.classList.toggle('hidden', !any);
+    }
+  }
+  function renderFilter() {
+    const f = S.filter || '', count = {};
+    let dev = 0, uns = 0, n = 0;
+    for (const r of S.rows) {
+      if (r.l1) count[r.l1] = (count[r.l1] || 0) + 1;
+      if (hasL2(r.l1)) dev++;
+      if (r.u) uns++;
+      if (f && matches(r)) n++;
+    }
+    const labels = lvl(1) ? lvl(1).items.map((it) => it.label) : [];
+    for (const l of Object.keys(count)) if (!labels.includes(l)) labels.push(l);   // tags not in the dictionary
+    if (f.startsWith('l1:') && !labels.includes(f.slice(3))) labels.push(f.slice(3));
+    const opt = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; };
+    const group = (label, opts) => { const g = document.createElement('optgroup'); g.label = label; g.append(...opts); return g; };
+    for (const id of ['filterList', 'filterReview']) {
+      const s = $(id);
+      s.replaceChildren(opt('', 'All gazes (' + S.rows.length + ')'),
+        group('L1 tag', labels.map((l) => opt('l1:' + l, l + ' (' + (count[l] || 0) + ')'))),
+        group('Other', [opt('device', 'Any device tag ▸ (' + dev + ')'), opt('unsure', 'Flagged Unsure (' + uns + ')')]));
+      s.value = f; s.classList.toggle('on', !!f);
+      s.title = f ? 'Showing only ' + filterName(f) + ': ' + n + ' of ' + S.rows.length + ' gazes' : 'Show only the gazes with one L1 tag';
+    }
+    $('filterCount').textContent = f ? n + ' of ' + S.rows.length + ' gazes' : '';
+  }
+  function setFilter(f) {
+    S.filter = f; save();
+    if (sel) dropSel();   // a selection could take in gazes the filter now hides
+    S.rows.forEach((r, i) => updateListItem(i));
+    renderHeads(); renderFilter();
+    if (f && !matches(cur())) {   // move to the first matching gaze after this one (or before it)
+      const k = stepMatch(S.idx, 1) >= 0 ? stepMatch(S.idx, 1) : stepMatch(S.idx, -1);
+      if (k >= 0) { go(k, false); return; }
+      toast('No gazes are coded "' + filterName(f) + '" yet.');
+    }
+    renderCurrent();
+    const li = listItems[S.idx]; if (li) li.scrollIntoView({ block: 'nearest' });
+  }
+  for (const id of ['filterList', 'filterReview']) $(id).addEventListener('change', (e) => { setFilter(e.target.value); e.target.blur(); });
   let dragFrom = null, dragMoved = false, anchor = null;
   $('list').addEventListener('mousedown', (e) => {
     const li = e.target.closest('li[data-i]'); if (!li || e.button !== 0) return;
@@ -923,7 +1047,10 @@
   function setSel(i, j) {
     const a = Math.min(i, j), b = Math.max(i, j);
     if (a === b) { go(a); return; }
-    stopScan(); chunk = null; l1Open = false; stopPlay(); clearTimeout(advanceTimer);
+    for (let k = a; k <= b; k++) {
+      if (!shown(k)) { toast('That range includes gazes hidden by Show. Set Show to "All gazes" to select across them.'); return; }
+    }
+    stopReview(); stopScan(); chunk = null; l1Open = false; stopPlay(); clearTimeout(advanceTimer);
     if (activeEl() === $('notes')) $('notes').blur();
     const old = sel, wasIdx = S.idx; sel = { a, b }; undo = null; S.idx = b;
     refreshRange(old); updateListItem(wasIdx); renderCurrent();
@@ -1036,9 +1163,13 @@
   }
 
   function renderCurrent() {
-    $('navMain').classList.toggle('hidden', !!sel || !!scan); $('batchBtns').classList.toggle('hidden', !sel);
+    $('navMain').classList.toggle('hidden', !!sel || !!scan || !!review); $('batchBtns').classList.toggle('hidden', !sel);
     $('scanBtns').classList.toggle('hidden', !scan); $('scanBtns').parentNode.classList.toggle('scanning', !!scan);
     if (scan) $('scanState').textContent = '▶ Scanning ' + S.rows[scan.a].g + (scan.k > scan.a ? '–' + S.rows[scan.k].g : '');
+    $('reviewBtns').classList.toggle('hidden', !review); $('reviewShow').classList.toggle('hidden', !review);
+    $('reviewBtns').parentNode.classList.toggle('reviewing', !!review);
+    if (pipDoc) pipDoc.body.classList.toggle('reviewing', !!review);
+    $('speedWrap').classList.toggle('hidden', !pupilExt && !review);
     renderPlay();
     if (sel) { renderBulk(); return; }
     $('curPrompt').classList.remove('batch-note');
@@ -1047,7 +1178,7 @@
     $('curPrompt').textContent = promptLabel(r.p);
     $('curGaze').textContent = 'Gaze ' + r.g;
     $('curPrompt').parentNode.title = promptLabel(r.p) + ', gaze ' + r.g + ' (' + (S.idx + 1) + ' of ' + S.rows.length + ')';
-    $('curPos').textContent = (S.idx + 1) + '/' + S.rows.length;
+    $('curPos').textContent = filterPos() + '/' + (S.filter ? S.rows.filter(matches).length : S.rows.length);
     const st = statusOf(r); const pill = $('curStatus');
     pill.className = 'status-pill ' + st;
     pill.title = pill.textContent = st === 'done' ? 'complete' : st === 'unsure' ? 'unsure' : st === 'partial' ? (r.l1 && needsL2(r.l1) && !r.l2 ? 'needs L2' : r.l1 && S.requireL3 && !r.l3 ? 'needs L3' : 'incomplete') : 'not started';
@@ -1071,8 +1202,16 @@
     $('btnClearGaze').textContent = canUndo ? 'Undo clear' : 'Clear gaze';
     $('btnClearGaze').title = canUndo ? 'Put back the codes you just cleared' : 'Remove all codes and the note from this gaze';
     $('btnClearGaze').disabled = !canUndo && !(r.l1 || r.l2 || r.l3 || r.u || r.notes);
-    $('btnPrev').disabled = S.idx <= 0;
-    $('btnNext').disabled = S.idx >= S.rows.length - 1;
+    $('btnPrev').disabled = stepMatch(S.idx, -1) < 0;
+    $('btnNext').disabled = stepMatch(S.idx, 1) < 0;
+    if (review) renderReview();
+  }
+  // where the current gaze is among the gazes Show lets through (1-based)
+  function filterPos() {
+    if (!S.filter) return S.idx + 1;
+    let n = 0;
+    for (let k = 0; k <= S.idx; k++) if (matches(S.rows[k])) n++;
+    return Math.max(1, n);
   }
 
   function renderProgress() {
@@ -1083,6 +1222,7 @@
     $('progressText').replaceChildren(done + ' / ' + n, label);
     $('hdrProgress').title = done + ' of ' + n + ' gazes complete (' + pct + '%)';
     if (pipDoc && pipDoc.getElementById('pipProgress')) pipDoc.getElementById('pipProgress').textContent = done + ' / ' + n + ' complete \u00B7 ' + pct + '%';
+    renderFilter();
     // the moment the last gaze is coded (not when a finished session is opened), celebrate once
     const all = n > 0 && done === n;
     if (all && wasAllDone === false && !cheered.has(S.recording)) {
@@ -1108,7 +1248,7 @@
     l1Open = !l1Open; renderCurrent();
   }
   function pick(field, value) {
-    cleared = null; stopPlay(); stopScan();
+    cleared = null; stopPlay(); stopScan(); pauseReview();
     if (field === 'l1') l1Open = false;   // a new device L1 goes straight on to its L2 choice
     if (sel) { bulkPick(field, value); return; }
     const r = cur();
@@ -1125,6 +1265,7 @@
 
   function go(i, carry) {
     if (!S.rows.length) return;
+    if (!reviewStepping) pauseReview();   // moving by hand pauses a playing review
     stopScan(); chunk = null; l1Open = false;
     clearTimeout(advanceTimer);
     dropSel();   // moving to a gaze ends any multi-gaze selection
@@ -1135,19 +1276,20 @@
     // classroom state rarely changes gaze-to-gaze: carry it forward within a prompt
     if (carry && !r.l3 && before && before.p === r.p && before.l3) { r.l3 = before.l3; S.dirty = true; }
     save();
-    updateListItem(prev); updateListItem(S.idx); renderCurrent(); renderProgress();
+    updateListItem(prev); updateListItem(S.idx); if (S.filter) renderHeads(); renderCurrent(); renderProgress();
     const li = listItems[S.idx]; if (li) li.scrollIntoView({ block: 'nearest' });
     pupilSync();
   }
-  const next = () => go(S.idx + 1, true);
-  const prev = () => (sel ? go(sel.a, false) : go(S.idx - 1, false));
+  // Next / Prev go through the gazes Show lets through; L3 carries over only when coding gaze by gaze
+  const next = () => { const k = stepMatch(S.idx, 1); if (k >= 0) go(k, !S.filter && !review); };
+  const prev = () => { if (sel) go(sel.a, false); else { const k = stepMatch(S.idx, -1); if (k >= 0) go(k, false); } };
   function nextTodo() {
     const n = S.rows.length;
     for (let k = 1; k <= n; k++) {
       const i = (S.idx + k) % n;
-      if (!isDone(S.rows[i])) { go(i, i === S.idx + 1); return; }
+      if (!isDone(S.rows[i]) && matches(S.rows[i])) { go(i, i === S.idx + 1 && !S.filter); return; }
     }
-    alert('All gazes are complete.');
+    alert(S.filter ? 'All "' + filterName(S.filter) + '" gazes are complete.' : 'All gazes are complete.');
   }
   // B: back to the first gaze of the unmarked stretch behind you (e.g. you watched 100-105 without
   // coding them and are now on 105: B goes to 100). Already at the start of a stretch? B goes on to
@@ -1293,6 +1435,7 @@
   }
   function show(view) {
     const ann = view === 'annotate' && S.rows.length > 0;
+    if (!ann) stopReview();
     if (!ann && pipWin) bringBack();
     if (!ann) renderLastSession();
     $('viewSetup').classList.toggle('hidden', ann);
@@ -1351,7 +1494,7 @@
     if (!confirm('Start a new session? The current one' + (S.recording ? ' (' + fileId(S.recording) + ')' : '') +
       ' is cleared from this page. Your saved session file is not touched.' +
       (S.dirty && S.rows.length ? '\n\nWARNING: there are unsaved changes - press Cancel, then Continue and Save first.' : ''))) return;
-    S.rows = []; S.idx = 0; S.recording = ''; S.sessionDate = ''; S.prompts = [{ name: '1', from: '', to: '' }];
+    S.rows = []; S.idx = 0; S.filter = ''; S.recording = ''; S.sessionDate = ''; S.prompts = [{ name: '1', from: '', to: '' }];
     S.dirty = false; S.lastFile = ''; S.savedAt = ''; fileHandle = null; rememberHandle(null);
     $('importMsg').textContent = '';
     save(); renderAll(); show('setup'); $('recording').focus();
@@ -1368,7 +1511,7 @@
   let cleared = null;   // { i, row }: lets a one-gaze clear be undone until you move on or change it
   function clearGaze() {
     const blank = { l1: '', l2: '', l3: '', u: false, notes: '' };
-    stopPlay(); stopScan();
+    stopPlay(); stopScan(); pauseReview();
     if (sel) { snapshot(); const now = new Date().toISOString(); selRows().forEach((r) => Object.assign(r, blank, { t: now })); bulkChanged(); return; }
     const r = cur(); if (!r) return;
     if (cleared && cleared.i === S.idx) { S.rows[S.idx] = cleared.row; cleared = null; S.dirty = true; save(); renderCurrent(); updateListItem(S.idx); renderProgress(); return; }
@@ -1376,10 +1519,10 @@
     Object.assign(r, blank); $('notes').value = ''; touch();
   }
   $('btnClearGaze').addEventListener('click', clearGaze);
-  function toggleUnsure() { cleared = null; stopPlay(); stopScan(); if (sel) { bulkUnsure(); return; } const r = cur(); if (!r) return; r.u = !r.u; touch(); checkChunkDone(); }
+  function toggleUnsure() { cleared = null; stopPlay(); stopScan(); pauseReview(); if (sel) { bulkUnsure(); return; } const r = cur(); if (!r) return; r.u = !r.u; touch(); checkChunkDone(); }
   $('btnUndo').addEventListener('click', undoBulk);
   $('btnDone').addEventListener('click', finishSel);
-  $('notes').addEventListener('focus', () => { if (sel) snapshot(); });
+  $('notes').addEventListener('focus', () => { pauseReview(); if (sel) snapshot(); });
   $('btnUnsure').addEventListener('click', toggleUnsure);
   $('btnJump').addEventListener('click', jump);
   $('jump').addEventListener('keydown', (e) => { if (e.key === 'Enter') jump(); });
@@ -1419,6 +1562,7 @@
     const typing = t === 'TEXTAREA' || t === 'SELECT' || el.isContentEditable ||
       (t === 'INPUT' && !['checkbox', 'radio', 'button'].includes(el.type));
     if (typing) { if (e.key === 'Escape') el.blur(); return; }
+    if (e.key === 'Escape' && review) { e.preventDefault(); if (review.timer) pauseReview(); else stopReview(); return; }   // first Esc pauses, the next one exits
     if (e.key === 'Escape' && scan) { e.preventDefault(); cancelScan(); return; }
     if (e.key === 'Escape' && play) { e.preventDefault(); stopPlay(); return; }   // first Esc stops playing, the next one finishes
     if (e.key === 'Escape' && sel) { e.preventDefault(); finishSel(); return; }
@@ -1431,7 +1575,10 @@
     if (k === ' ') {
       // blur first, or the focused button / checkbox would also react to this Space
       e.preventDefault(); if (el !== (el.ownerDocument || el).body && el.blur) el.blur();
-      if (scan) endScan(false); else if (sel && canPlay()) togglePlay(); else startScan();
+      if (review) toggleReviewPlay();
+      else if (scan) endScan(false); else if (sel && canPlay()) togglePlay();
+      else if (S.filter) toast('Scanning ahead works with Show set to "All gazes". To watch these gazes, press R for Review.');
+      else startScan();
       return;
     }
     if (TAG_KEYS.includes(k) && !e.shiftKey) {   // tag keys pick the tag showing that key (L1, or L2 after a device tag)
@@ -1443,6 +1590,7 @@
     else if (k === 'ArrowLeft' || k === 'a') { e.preventDefault(); prev(); }
     else if (k === 'b') { e.preventDefault(); backToUnmarked(); }
     else if (k === 'q') { e.preventDefault(); toggleL1Open(); }
+    else if (k === 'r' && !e.shiftKey) { e.preventDefault(); if (review) stopReview(); else startReview(); }
   }
 
   // expose a few internals for automated testing only
@@ -1603,6 +1751,84 @@
   $('btnScanStop').addEventListener('click', () => endScan(false));
   $('btnScanCancel').addEventListener('click', cancelScan);
 
+  // ---------- review: play the gazes one after another (the s/gaze time each, as with Space) and show
+  // the codes of the gaze on screen in large type ----------
+  // R turns Review on and off. Space plays and pauses; A / D step one gaze. With Show set to one L1 tag,
+  // only those gazes play. "Pop out beside Pupil" puts the codes in a small always-on-top window to sit
+  // next to the Pupil Cloud video. The tag keys still work, so a wrong code can be fixed (that pauses).
+  let review = null;            // { timer } while Review is on; timer is set while playing
+  let reviewStepping = false;   // true while the review itself moves on (moving by hand pauses it)
+  function startReview() {
+    if (!S.rows.length || review) return;
+    stopScan(); stopPlay(); clearTimeout(advanceTimer);
+    if (sel) { const a = sel.a; dropSel(); go(a, false); }
+    if (activeEl() === $('notes')) $('notes').blur();
+    review = { timer: null };
+    if (!matches(cur())) { const k = stepMatch(S.idx, 1); if (k >= 0) go(k, false); }
+    renderCurrent(); fitPipTo(380, 250);
+    const n = S.filter ? S.rows.filter(matches).length : S.rows.length;
+    toast('Review: Space plays ' + (S.filter ? 'the ' + n + ' "' + filterName(S.filter) + '" gazes' : 'the gazes') + ' one by one · A / D step · R exits', 4500);
+  }
+  function stopReview() {
+    if (!review) return;
+    clearTimeout(review.timer); review = null; renderCurrent(); fitPipTo(400, 620);
+  }
+  // an open pop-out window becomes the small box of codes in Review and the full coding panel after it
+  function fitPipTo(w, h) { try { if (pipWin && Math.abs(pipWin.outerHeight - h) > 80) pipWin.resizeTo(w, h); } catch (e) { /* resize it by hand */ } }
+  function pauseReview() {
+    if (!review || !review.timer) return;
+    clearTimeout(review.timer); review.timer = null; renderCurrent();
+  }
+  function reviewGo(i) { reviewStepping = true; try { go(i, false); } finally { reviewStepping = false; } }
+  function toggleReviewPlay() {
+    if (!review) return;
+    if (review.timer) { pauseReview(); return; }
+    if (stepMatch(S.idx, 1) < 0) {   // on the last gaze: play from the first one again
+      const first = matches(S.rows[0]) ? 0 : stepMatch(0, 1);
+      if (first >= 0 && first !== S.idx) reviewGo(first);
+    }
+    pupilSync(true);   // show the gaze you are on in Pupil first
+    reviewTick();
+  }
+  function reviewTick() {
+    review.timer = setTimeout(() => {
+      if (!review || !review.timer) return;
+      const k = stepMatch(S.idx, 1);
+      if (k < 0) {
+        review.timer = null; renderCurrent();
+        toast('Reviewed to the last ' + (S.filter ? '"' + filterName(S.filter) + '" ' : '') + 'gaze · Space plays again from the first');
+        return;
+      }
+      reviewGo(k); reviewTick();
+    }, playSecs() * 1000);
+    renderCurrent();
+  }
+  function renderReview() {
+    const r = cur(); if (!r) return;
+    const playing = !!review.timer;
+    $('btnRvPlay').replaceChildren(playing ? '❚❚ Pause ' : '▶ Play ', Object.assign(document.createElement('kbd'), { textContent: 'Space' }));
+    $('reviewState').textContent = playing ? '▶ ' + playSecs() + ' s/gaze' : '';
+    $('btnRvPrev').disabled = stepMatch(S.idx, -1) < 0;
+    $('btnRvNext').disabled = stepMatch(S.idx, 1) < 0;
+    $('rvL1').textContent = r.l1 || 'Not coded yet'; $('rvL1').className = r.l1 ? '' : 'none';
+    const needs = r.l1 && needsL2(r.l1) && !r.l2;
+    $('rvL2').textContent = r.l2 ? '▸ ' + r.l2 : needs ? 'needs L2' : '';
+    $('rvL2').className = r.l2 ? '' : 'missing';
+    $('rvL3').textContent = r.l3 ? 'L3: ' + r.l3 : '';
+    $('rvUnsure').classList.toggle('hidden', !r.u);
+    $('rvNotes').textContent = r.notes ? '“' + r.notes + '”' : ''; $('rvNotes').title = r.notes || '';
+    const n = S.filter ? S.rows.filter(matches).length : S.rows.length;
+    $('rvHint').textContent = filterPos() + ' of ' + n + (
+      !pupilExt ? ' · Pupil sync extension not found (see Tips)' : !S.syncPupil ? ' · tick Sync Pupil to follow in Pupil' : '');
+    $('btnRvPop').classList.toggle('hidden', !canPop() || !!pipWin);
+  }
+  $('btnReview').addEventListener('click', (e) => { e.currentTarget.blur(); startReview(); });
+  $('btnRvExit').addEventListener('click', stopReview);
+  $('btnRvPlay').addEventListener('click', (e) => { e.currentTarget.blur(); toggleReviewPlay(); });
+  $('btnRvPrev').addEventListener('click', prev);
+  $('btnRvNext').addEventListener('click', next);
+  $('btnRvPop').addEventListener('click', popOut);
+
   // ---------- pop-out: the coding card in a small window that stays on top (Chrome's Document
   // Picture-in-Picture). The card's elements move into that window and back; everything else (saving,
   // Pupil sync, the gaze list) keeps running in this page.
@@ -1610,7 +1836,9 @@
   async function popOut() {
     if (pipWin || !canPop()) return;
     let w;
-    try { w = await window.documentPictureInPicture.requestWindow({ width: 400, height: 620 }); }
+    // in Review just the codes: a small box to put beside the Pupil video
+    const size = review ? { width: 380, height: 250 } : { width: 400, height: 620 };
+    try { w = await window.documentPictureInPicture.requestWindow(size); }
     catch (e) { toast('Could not open the pop-out window: ' + ((e && e.message) || e)); return; }
     const d = w.document;
     d.title = 'Gaze Annotator';

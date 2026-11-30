@@ -70,7 +70,7 @@ Narrower still (under about 400 px, a thin sidebar), the tags become a tidy list
 A short but wide window keeps the gaze list and only tightens the spacing. Make the window bigger again and the full layout comes back.
 
 **Pop out (Chrome):** **⧉ Pop out** at the top moves the coding panel into a small window that stays on top of everything else, so Pupil Cloud can stay full screen.
-- **Inside the pop-out:** all the keys work (Space, tag keys, Q, A/D, Ctrl+S), and there's a Save button and the progress.
+- **Inside the pop-out:** all the keys work (Space, tag keys, Q, A/D, R, Ctrl+S), and there's a Save button and the progress. In Review it shrinks to just the codes (see *Review* below).
 - **Main window:** the gaze list there still works (click or drag), and its other area says the panel has popped out.
 - **Getting it back:** **Back** in the pop-out, **Bring it back here** in the main window, or closing the pop-out puts the panel back. Going to Setup does too.
 - If Save in the pop-out asks for permission, press Save once in the main window.
@@ -86,6 +86,25 @@ The whole screen fits in one browser window with no scrolling, except the gaze l
 - *Require L3* (checkbox at the bottom): turn it on for an L3 round. Turning it on takes you back to the beginning: the first gaze still missing L3. Gazes without L3 then count as incomplete, so the progress bar and **Next incomplete** take you to the ones still missing L3.
 
 The bar at the top shows how many gazes are complete.
+
+### Showing only one L1 tag (for a review round)
+The **Show** box above the gaze list narrows the list to the gazes with one L1 tag, for example *Device-Phone (23)*. Under *Other* it can also show **any device tag** or the gazes **flagged Unsure**. Each choice lists how many gazes have it, and under the box it reads e.g. *23 of 340 gazes*.
+- **Next / Prev** (D / A), **Next incomplete** and **Review** go through just those gazes. The position at the top counts within them (*3/23*).
+- If you recode a gaze so it no longer matches (e.g. Phone to Laptop), it stays in the list until you move on.
+- **Scan ahead with Space** works only with **All gazes**. To watch the gazes Show lets through, use Review (below).
+- Selecting a range across gazes the filter hides isn't possible. Set Show back to *All gazes* first.
+- Opening another session file or starting a new session sets Show back to *All gazes*.
+
+### Review: watch the gazes with their codes beside Pupil
+Press **R** (or **▷ Review** at the top right) to check coded gazes:
+1. A box above the tags shows the codes of the gaze you're on in large type: L1, ▸ L2 (or *needs L2* in orange), L3, a blue *Unsure* badge and the note.
+2. **Space** plays: the app moves through the gazes one by one at the *s/gaze* speed (bottom bar), and with **Sync Pupil** on, Pupil Cloud shows each one. **Space** again pauses. **A / D** (or ← →) step one gaze and pause.
+3. Set **Show** (in the box, or above the list) to one L1 tag to review only those gazes, e.g. all *Device-Phone* gazes.
+4. **⧉ Pop out beside Pupil** (Chrome) puts just the codes and the play buttons in a small window that stays on top. Put it next to, or over a corner of, the Pupil video. You can drag and resize it.
+5. Wrong code? Press its tag key (or **Q** for L1), click Unsure, or type a note. That pauses the review, and the new code shows at once. In the small pop-out the tag rows are hidden, but the tag keys still work.
+6. **R**, **Exit review**, or **Esc** while paused goes back to coding. When it reaches the last gaze it stops, and **Space** plays again from the first.
+
+Review changes nothing by itself: L3 is not carried over while you review.
 
 ## Saving, stopping and resuming
 - **Save** (top right, or **Ctrl+S** / **Cmd+S** on Mac) writes your work into your session file. After the first time there's no dialog; it just saves.
